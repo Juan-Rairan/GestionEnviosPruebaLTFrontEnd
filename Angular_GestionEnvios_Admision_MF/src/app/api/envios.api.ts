@@ -1,0 +1,26 @@
+import { Injectable, inject } from '@angular/core';
+import { ClientePortal, SolicitudDocumento } from '@compartido/comunicacion/contratos';
+import { ElementoCatalogo } from '@compartido/formatos';
+import type { Configuracion, Factura, Registro, Remesa, Venta } from '../utils/interfaces/envio.interface';
+
+@Injectable({ providedIn: 'root' })
+export class EnviosApi {
+  private readonly cliente = inject(ClientePortal);
+
+  obtenerCatalogos() {
+    return Promise.all([
+      this.cliente.consultar<ElementoCatalogo[]>('obtenerCiudades'),
+      this.cliente.consultar<ElementoCatalogo[]>('obtenerTiposDocumento'),
+      this.cliente.consultar<Configuracion>('obtenerParametrosTarifarios'),
+    ]);
+  }
+
+  registrarEnvio(registro: Registro): Promise<Venta> {
+    return this.cliente.enviar('envios/registrarEnvio', registro);
+  }
+
+  obtenerDocumento(solicitud: SolicitudDocumento): Promise<Remesa | Factura> {
+    const accion = solicitud.tipo === 'remesa' ? 'obtenerRemesa' : 'obtenerFactura';
+    return this.cliente.consultar(`envios/${accion}/${solicitud.numeroRemesa}`);
+  }
+}

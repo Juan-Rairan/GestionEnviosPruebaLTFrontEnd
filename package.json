@@ -1,0 +1,37 @@
+{
+  "name": "gestion-envios-prueba-lt",
+  "private": true,
+  "scripts": {
+    "build": "ng build autenticacion && ng build admision && ng build reportes && ng build orquestador",
+    "start": "npm run build && npm run servir",
+    "servir": "node servidor.mjs",
+    "dev": "concurrently -k -n portal,acceso,admision,reportes,servidor \"ng build orquestador --watch\" \"ng build autenticacion --watch\" \"ng build admision --watch\" \"ng build reportes --watch\" \"npm run servir\""
+  },
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/elements": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@lucide/angular": "1.94.0",
+    "decimal.js": "^10.6.0",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@tailwindcss/postcss": "4.3.5",
+    "concurrently": "^9.2.1",
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^3.0.5",
+    "postcss": "^8.5.6",
+    "prettier": "^3.8.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.2"
+  }
+}

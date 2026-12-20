@@ -1,0 +1,144 @@
+<div class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-pino text-white">
+  <img alt="" src="cordillera.svg" class="absolute inset-0 -z-20 size-full object-cover md:object-fill" />
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 hidden md:block">
+    <div
+      class="absolute top-[35%] left-[18%] size-[min(8vw,13vh)] -translate-1/2 rounded-full bg-[#fff6cf]/85 shadow-[0_0_65px_25px_#ffefaa44]"
+    ></div>
+    <svg class="size-full" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+      <path
+        d="M-20 873C160 870 328 776 218 704S81 605 190 546C293 490 349 654 550 595S849 398 1030 495S1336 525 1240 393C1165 284 1390 318 1490 184"
+        stroke="#a6ffe1"
+        stroke-opacity=".82"
+        stroke-width="2.3"
+        stroke-linecap="round"
+        stroke-dasharray="4 8"
+      />
+    </svg>
+    @for (ciudad of ['Medellín', 'Bogotá']; track ciudad) {
+    <div
+      class="absolute flex -translate-x-1/2 -translate-y-full flex-col items-center gap-2.5"
+      [class]="$first ? 'left-[13.195%] top-[60.67%]' : 'left-[86.11%] top-[43.67%]'"
+    >
+      <span
+        class="flex items-center gap-1.5 rounded-full border border-white/25 bg-[#073831]/70 py-1.5 pr-3 pl-2.5 text-xs font-semibold shadow-sm backdrop-blur-md"
+        ><svg lucideMapPin class="size-3.5 text-[#74f4c7]"></svg>{{ ciudad }}</span
+      >
+      <span
+        class="size-3 translate-y-1/2 rounded-full border-2 border-white bg-menta ring-8 ring-menta/25"
+      ></span>
+    </div>
+    }
+  </div>
+  <img
+    src="marca.svg"
+    class="absolute top-6 left-6 size-9 sm:top-8 sm:left-[4.5%] compacto:top-3!"
+    alt="Gestión de envíos"
+  />
+  <div class="grid flex-1 place-items-center px-4 py-5 compacto:py-1">
+    <section
+      class="w-full max-w-[440px] rounded-[28px] border border-white/80 bg-[#fcfefd] px-6 py-8 text-tinta shadow-[0_30px_100px_-18px_#001e1bb0,0_3px_10px_#001e1b12] sm:px-11 sm:py-10 compacto:max-w-[398px] compacto:px-8! compacto:py-7! bajo:max-w-[370px]! bajo:py-5!"
+    >
+      <div
+        class="mx-auto mb-5 grid size-16 place-items-center rounded-[20px] bg-linear-to-br from-[#d5fae9] to-[#ecfbf5] text-ruta ring-1 ring-[#c2efdc] ring-inset compacto:mb-3 compacto:size-12 compacto:rounded-2xl compacto:[&>svg]:size-8 bajo:hidden!"
+      >
+        <svg
+          viewBox="0 0 40 40"
+          class="size-10"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="m20 3 15 8.5v17L20 37 5 28.5v-17z" fill="#b9f6df" />
+          <path d="m5 11.5 15 8.6 15-8.6M20 20v17M12.5 7.2l15 8.6v6" />
+          <path d="m10 24 5 2.8" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h1
+        class="text-center text-[30px] leading-tight font-extrabold tracking-[-.045em] compacto:text-[26px]"
+      >
+        Iniciar sesión
+      </h1>
+      <p class="mt-2 text-center text-[15px] font-medium text-pizarra compacto:text-sm">
+        Ingresa al portal de gestión de envíos
+      </p>
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="ingresar()"
+        class="mt-8 compacto:mt-5 compacto:[&_input:not([type=checkbox])]:h-11 compacto:[&_label:not(:first-child)]:mt-3 compacto:[&_button[type=submit]]:mt-4 compacto:[&_button[type=submit]]:h-11"
+        novalidate
+      >
+        <label class="block text-sm font-bold" for="usuario">Usuario</label>
+        <div class="relative mt-2">
+          <svg
+            lucideUserRound
+            class="pointer-events-none absolute top-1/2 left-4 size-[19px] -translate-y-1/2 text-pizarra"
+            [strokeWidth]="1.7"
+          ></svg>
+          <input
+            class="campo h-[50px] pl-11"
+            id="usuario"
+            formControlName="usuario"
+            autocomplete="username"
+            maxlength="80"
+            placeholder="Ingresa tu usuario"
+            [attr.aria-invalid]="formulario.controls.usuario.touched && formulario.controls.usuario.invalid"
+          />
+        </div>
+        @if (formulario.controls.usuario.touched && formulario.controls.usuario.invalid) {
+        <p role="alert" class="mt-1 text-xs text-alerta">Escribe tu usuario.</p>
+        }
+        <label class="mt-5 block text-sm font-bold" for="clave">Contraseña</label>
+        <div class="relative mt-2">
+          <svg
+            lucideLockKeyhole
+            class="pointer-events-none absolute top-1/2 left-4 size-[19px] -translate-y-1/2 text-pizarra"
+            [strokeWidth]="1.7"
+          ></svg>
+          <input
+            class="campo h-[50px] px-11"
+            id="clave"
+            formControlName="clave"
+            autocomplete="current-password"
+            maxlength="256"
+            [type]="visible() ? 'text' : 'password'"
+            placeholder="Ingresa tu contraseña"
+            [attr.aria-invalid]="formulario.controls.clave.touched && formulario.controls.clave.invalid"
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-0 cursor-pointer px-4 text-pizarra hover:text-ruta"
+            (click)="visible.set(!visible())"
+            [attr.aria-label]="visible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            @if (visible()) { <svg lucideEyeOff class="size-5"></svg> } @else {
+            <svg lucideEye class="size-5" [strokeWidth]="1.7"></svg> }
+          </button>
+        </div>
+        @if (formulario.controls.clave.touched && formulario.controls.clave.invalid) {
+        <p role="alert" class="mt-1 text-xs text-alerta">Escribe tu contraseña.</p>
+        }
+        <label
+          class="mt-5 flex w-fit cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-pizarra"
+          ><input
+            type="checkbox"
+            formControlName="recordar"
+            class="size-4 cursor-pointer accent-ruta"
+          />Recordar mi usuario</label
+        >
+        @if (error()) {
+        <p class="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-alerta" role="alert">{{ error() }}</p>
+        }
+        <button
+          type="submit"
+          class="accion group mt-6 h-[52px] w-full bg-linear-to-r from-[#04835f] to-[#047655] text-[15px] shadow-[0_6px_16px_-5px_#04785766] hover:brightness-90"
+          [disabled]="enviando()"
+        >
+          {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+          <svg lucideArrowRight class="size-[19px] transition-transform group-hover:translate-x-1"></svg>
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

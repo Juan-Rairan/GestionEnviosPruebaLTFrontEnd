@@ -1,0 +1,148 @@
+<div class="mx-auto max-w-7xl px-4 py-7 sm:px-9 sm:py-10">
+  <h1 class="mb-6 text-3xl font-extrabold tracking-tight">Reporte de ventas</h1>
+  <form
+    [formGroup]="filtros"
+    (ngSubmit)="consultar()"
+    class="panel mb-6 grid grid-cols-1 items-end gap-4 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 [&_label]:grid [&_label]:gap-2"
+  >
+    <label
+      >Remesa<input
+        class="campo"
+        type="text"
+        maxlength="19"
+        pattern="[0-9]+"
+        inputmode="numeric"
+        formControlName="numeroRemesa"
+        placeholder="Número de guía"
+    /></label>
+    <label
+      >Desde<input
+        type="date"
+        class="campo"
+        formControlName="desde"
+        [attr.max]="filtros.controls.hasta.value || null"
+    /></label>
+    <label
+      >Hasta<input
+        type="date"
+        class="campo"
+        formControlName="hasta"
+        [attr.min]="filtros.controls.desde.value || null"
+    /></label>
+    @for (campo of ['origen', 'destino']; track campo) {
+      @let etiqueta = $first ? 'Origen' : 'Destino';
+      <div class="grid min-w-0 gap-2">
+        {{ etiqueta }}
+        <env-buscador-catalogo
+          [formControlName]="campo"
+          [opciones]="ciudades()"
+          [etiqueta]="etiqueta"
+          [opcional]="true"
+        />
+      </div>
+    }
+    <div class="col-span-full flex justify-end gap-5">
+      <button
+        class="cursor-pointer text-ruta hover:underline"
+        type="button"
+        (click)="filtros.reset(); consultar()"
+        [disabled]="cargando()"
+      >
+        Limpiar
+      </button>
+      <button class="accion" [disabled]="cargando() || filtros.invalid" type="submit">
+        <svg lucideSearch class="size-4"></svg>Buscar
+      </button>
+    </div>
+  </form>
+  @if (error()) {
+    <p role="alert" class="mb-4 text-alerta">{{ error() }}</p>
+  }
+  @if (cargando()) {
+    <p role="status" class="py-8 text-center text-pizarra">Consultando ventas…</p>
+  } @else if (pagina(); as actual) {
+    <section class="overflow-hidden rounded-2xl border border-borde bg-white shadow-sm">
+      @if (actual.ventas.length) {
+        <div class="overflow-auto">
+          <table class="w-full min-w-[915px] text-left text-sm [&_td]:px-4 [&_td]:py-4 [&_th]:p-4">
+            <thead class="bg-pino text-white">
+              <tr>
+                <th>Remesa</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Peso</th>
+                <th>Valor declarado</th>
+                <th>Total</th>
+                <th>Imprimir</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borde">
+              @for (venta of actual.ventas; track venta.numeroRemesa) {
+                <tr
+                  class="hover:bg-bruma/60 [&_small]:block [&_small]:max-w-48 [&_small]:wrap-anywhere [&_small]:text-pizarra"
+                >
+                  <td>
+                    <strong class="text-ruta">{{ venta.numeroRemesa }}</strong><small>{{
+                      fecha(venta.fechaRegistro)
+                    }}</small>
+                  </td>
+                  <td>
+                    {{ venta.ciudadOrigen }}<small>{{ venta.direccionOrigen }}</small>
+                  </td>
+                  <td>
+                    {{ venta.ciudadDestino }}<small>{{ venta.direccionDestino }}</small>
+                  </td>
+                  <td>{{ venta.peso }} kg</td>
+                  <td>{{ pesos(venta.valorDeclarado) }}</td>
+                  <td class="font-bold">{{ pesos(venta.totalPagar) }}</td>
+                  <td>
+                    <div
+                      class="flex gap-2 text-ruta [&_button]:cursor-pointer [&_button]:rounded-lg [&_button]:bg-bruma [&_button]:p-2"
+                    >
+                      <button
+                        title="Imprimir guía"
+                        [attr.aria-label]="'Imprimir guía ' + venta.numeroRemesa"
+                        (click)="abrir(venta.numeroRemesa, 'remesa')"
+                      >
+                        <svg lucideFileText class="size-5"></svg>
+                      </button>
+                      <button
+                        title="Imprimir factura"
+                        [attr.aria-label]="'Imprimir factura ' + venta.numeroRemesa"
+                        (click)="abrir(venta.numeroRemesa, 'factura')"
+                      >
+                        <svg lucideReceiptText class="size-5"></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-borde p-4 text-sm">
+          <span>{{ actual.totalRegistros }} registros · Página {{ actual.pagina }}</span>
+          <div
+            class="flex gap-4 font-bold text-ruta [&_button]:cursor-pointer [&_button:disabled]:opacity-40"
+          >
+            <button [disabled]="actual.pagina === 1" (click)="consultar(actual.pagina - 1)">Anterior</button>
+            <button
+              [disabled]="actual.pagina * actual.tamanoPagina >= actual.totalRegistros"
+              (click)="consultar(actual.pagina + 1)"
+            >
+              Siguiente
+            </button>
+          </div>
+        </footer>
+      } @else {
+        <div class="py-16 text-center">
+          <svg lucidePackageSearch class="mx-auto mb-4 size-10 text-hoja"></svg>
+          <h2 class="text-lg font-bold">No se encontraron ventas</h2>
+          <p class="mt-1 text-sm text-pizarra">
+            Las ventas registradas que coincidan con los filtros aparecerán aquí.
+          </p>
+        </div>
+      }
+    </section>
+  }
+</div>

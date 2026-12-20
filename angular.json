@@ -1,0 +1,82 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "orquestador": {
+      "projectType": "application",
+      "root": "Angular_GestionEnvios_Orquestador_MF",
+      "sourceRoot": "Angular_GestionEnvios_Orquestador_MF/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "Angular_GestionEnvios_Orquestador_MF/src/main.ts",
+            "tsConfig": "Angular_GestionEnvios_Orquestador_MF/tsconfig.json",
+            "index": "Angular_GestionEnvios_Orquestador_MF/src/index.html",
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "styles": ["compartido/estilos/tema.css"],
+            "outputPath": "dist/orquestador",
+            "outputHashing": "all",
+            "optimization": {
+              "scripts": true,
+              "styles": { "minify": true, "inlineCritical": false },
+              "fonts": false
+            }
+          }
+        }
+      }
+    },
+    "autenticacion": {
+      "projectType": "application",
+      "root": "Angular_GestionEnvios_Autenticacion_MF",
+      "sourceRoot": "Angular_GestionEnvios_Autenticacion_MF/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "Angular_GestionEnvios_Autenticacion_MF/src/main.ts",
+            "tsConfig": "Angular_GestionEnvios_Autenticacion_MF/tsconfig.json",
+            "index": false,
+            "outputHashing": "none",
+            "outputPath": "dist/autenticacion"
+          }
+        }
+      }
+    },
+    "admision": {
+      "projectType": "application",
+      "root": "Angular_GestionEnvios_Admision_MF",
+      "sourceRoot": "Angular_GestionEnvios_Admision_MF/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "Angular_GestionEnvios_Admision_MF/src/main.ts",
+            "tsConfig": "Angular_GestionEnvios_Admision_MF/tsconfig.json",
+            "index": false,
+            "outputHashing": "none",
+            "outputPath": "dist/admision"
+          }
+        }
+      }
+    },
+    "reportes": {
+      "projectType": "application",
+      "root": "Angular_GestionEnvios_Reportes_MF",
+      "sourceRoot": "Angular_GestionEnvios_Reportes_MF/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "Angular_GestionEnvios_Reportes_MF/src/main.ts",
+            "tsConfig": "Angular_GestionEnvios_Reportes_MF/tsconfig.json",
+            "index": false,
+            "outputHashing": "none",
+            "outputPath": "dist/reportes"
+          }
+        }
+      }
+    }
+  }
+}

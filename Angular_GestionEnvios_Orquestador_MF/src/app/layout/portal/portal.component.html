@@ -1,0 +1,93 @@
+@if (sesion.usuario()) {
+  <header class="bg-pino text-white print:hidden">
+    <div
+      class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 portatil:py-1.5"
+    >
+      <a routerLink="/admision"><img src="marca.svg" alt="Gestión de envíos" class="size-8" /></a>
+      <nav
+        class="order-last flex w-full gap-1 text-sm font-semibold sm:order-none sm:mr-auto sm:w-auto sm:border-l sm:border-white/20 sm:pl-5 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-menta"
+      >
+        <a
+          routerLink="/admision"
+          routerLinkActive="bg-white/15 text-[#a8f7d7]"
+          class="flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2.5 whitespace-nowrap hover:bg-white/10 sm:px-4"
+          ><svg lucidePackagePlus class="size-4"></svg>Nuevo envío</a
+        >
+        @if (sesion.esCoordinador()) {
+          <a
+            routerLink="/reportes"
+            routerLinkActive="bg-white/15 text-[#a8f7d7]"
+            class="flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2.5 whitespace-nowrap hover:bg-white/10 sm:px-4"
+            ><svg lucideChartColumn class="size-4"></svg>Reportes</a
+          >
+        }
+      </nav>
+      <div class="flex items-center gap-2.5 text-sm font-semibold capitalize">
+        <span
+          aria-hidden="true"
+          class="grid size-8 place-items-center rounded-full bg-[#c8f5e3] font-extrabold text-pino"
+          >{{ sesion.usuario()?.charAt(0) }}</span
+        >
+        {{ sesion.usuario() }}
+        <button
+          type="button"
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
+          (click)="salir()"
+          class="cursor-pointer rounded-lg p-2 hover:bg-white/15"
+        >
+          <svg lucideLogOut class="size-5"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  @if (aviso()) {
+    <p role="alert" class="p-3 text-center text-alerta">{{ aviso() }}</p>
+  }
+}
+<main [attr.inert]="documento() && sesion.usuario() ? '' : null" [class.print:hidden]="!!documento()">
+  <router-outlet />
+</main>
+<dialog
+  #avisoVencimiento
+  role="alertdialog"
+  aria-labelledby="titulo-vencimiento"
+  aria-describedby="detalle-vencimiento"
+  (close)="sesion.aceptarVencimiento()"
+  class="m-auto w-[min(390px,calc(100%-2rem))] rounded-3xl bg-white p-7 text-center text-tinta shadow-2xl backdrop:bg-tinta/60 backdrop:backdrop-blur-sm sm:p-8"
+>
+  <span class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-bruma text-ruta">
+    <svg lucideTimerOff class="size-7" aria-hidden="true"></svg>
+  </span>
+  <h2 id="titulo-vencimiento" class="text-2xl font-extrabold tracking-tight">Tu sesión venció</h2>
+  <p id="detalle-vencimiento" class="mt-2 text-sm leading-6 text-pizarra">
+    Por seguridad, vuelve a iniciar sesión para continuar.
+  </p>
+  <button type="button" class="accion mt-6 w-full" autofocus (click)="avisoVencimiento.close()">
+    Volver a iniciar sesión
+  </button>
+</dialog>
+@if (documento(); as solicitud) {
+  @if (sesion.usuario()) {
+    <div
+      class="fixed inset-0 z-50 overflow-auto bg-tinta/65 p-3 backdrop-blur-sm sm:p-8 print:static print:bg-white print:p-0"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Vista previa"
+    >
+      <section
+        class="relative mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-xl sm:p-10 print:shadow-none"
+      >
+        <button
+          type="button"
+          aria-label="Cerrar vista previa"
+          class="absolute top-5 right-5 cursor-pointer rounded-full bg-bruma p-2 print:hidden"
+          (click)="documento.set(null)"
+        >
+          <svg lucideX class="size-5"></svg>
+        </button>
+        <env-contenedor [documento]="solicitud" />
+      </section>
+    </div>
+  }
+}

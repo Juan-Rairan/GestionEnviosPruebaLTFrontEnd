@@ -1,0 +1,57 @@
+<svg
+  lucideSearch
+  class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-pizarra"
+></svg>
+<input
+  #campo
+  type="text"
+  role="combobox"
+  aria-autocomplete="list"
+  autocomplete="off"
+  class="block truncate pl-8! pr-2!"
+  [class.entrada-envio]="!opcional()"
+  [class.campo]="opcional()"
+  [attr.aria-label]="etiqueta()"
+  [attr.aria-expanded]="abierto()"
+  [attr.aria-invalid]="invalido()"
+  [attr.aria-controls]="abierto() ? lista() : null"
+  [attr.aria-activedescendant]="indice() >= 0 ? lista() + '-' + indice() : null"
+  [placeholder]="opcional() && !abierto() ? 'Todas las ciudades' : 'Buscar…'"
+  [disabled]="deshabilitado()"
+  [value]="seleccion()?.nombre ?? busqueda()"
+  (focus)="abrir(campo)"
+  (click)="abrir(campo)"
+  (input)="filtrar(campo)"
+  (blur)="finalizar()"
+  (keydown)="manejarTecla($event, campo)"
+/>
+@if (abierto()) {
+  <ul
+    role="listbox"
+    [id]="lista()"
+    [attr.aria-label]="etiqueta()"
+    class="absolute left-0 z-30 max-h-56 w-full min-w-[min(205px,80vw)] overflow-y-auto overscroll-contain rounded-xl border border-borde bg-white p-1 text-sm font-medium text-tinta shadow-lg"
+    [class.bottom-full]="haciaArriba()"
+    [class.mb-1]="haciaArriba()"
+    [class.mt-1]="!haciaArriba()"
+    (mousedown)="$event.preventDefault()"
+  >
+    @for (opcion of resultados(); track opcion.codigo) {
+      <li
+        role="option"
+        [attr.aria-selected]="codigo() === opcion.codigo"
+        [id]="lista() + '-' + $index"
+        class="flex min-h-10 cursor-pointer items-center justify-between gap-1 rounded-lg px-2.5 py-2 hover:bg-bruma aria-selected:font-bold aria-selected:text-ruta"
+        [class.bg-bruma]="indice() === $index"
+        (click)="elegir(opcion)"
+      >
+        {{ opcion.nombre }}
+        @if (codigo() === opcion.codigo) {
+          <svg lucideCheck class="size-4 shrink-0"></svg>
+        }
+      </li>
+    } @empty {
+      <li class="p-3 text-pizarra" role="status">Sin coincidencias</li>
+    }
+  </ul>
+}

@@ -1,0 +1,149 @@
+@let tipo = grupo().controls.tipoDocumento.value;
+@let origen = titulo() === 'Remitente';
+<fieldset [formGroup]="grupo()" class="tarjeta-envio @container h-full" [attr.aria-label]="titulo()">
+  <h2 class="titulo-envio">
+    <span class="icono-envio">
+      @if (origen) {
+        <svg lucideMapPinHouse class="size-[18px]"></svg>
+      } @else {
+        <svg lucideMapPin class="size-[18px]"></svg>
+      }
+    </span>
+    {{ titulo() }}
+  </h2>
+
+  <div
+    class="grid grid-cols-1 gap-x-3 gap-y-3.5 @min-[260px]:grid-cols-2 portatil:gap-y-2 [&_small]:text-xs [&_small]:text-alerta"
+  >
+    <div class="col-span-full grid grid-cols-1 gap-3 @min-[290px]:grid-cols-[minmax(100px,35%)_1fr]">
+      <label class="dato-envio">
+        Documento
+        <span class="relative">
+          <select
+            class="entrada-envio appearance-none pr-7"
+            formControlName="tipoDocumento"
+            (change)="cambioDocumento()"
+          >
+            @for (documento of documentos(); track documento.codigo) {
+              <option [value]="documento.codigo" [title]="documento.nombre">
+                {{ documento.codigo === 'PASAPORTE' ? 'Pasaporte' : documento.codigo }}
+              </option>
+            }
+          </select>
+          <svg
+            lucideChevronDown
+            class="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-pizarra"
+          ></svg>
+        </span>
+      </label>
+      <div class="flex min-w-0 gap-2">
+        <label class="dato-envio flex-1">
+          {{ tipo === 'NIT' ? 'Número de NIT' : 'Número de documento' }}
+          <input
+            formControlName="numeroDocumento"
+            class="entrada-envio"
+            [attr.aria-invalid]="!!error('numeroDocumento')"
+            [inputMode]="tipo === 'NIT' || tipo === 'CC' ? 'numeric' : 'text'"
+            [formato]="tipo === 'NIT' || tipo === 'CC' ? 'entero' : 'documento'"
+            [maxLength]="tipo === 'CC' ? 10 : tipo === 'NIT' ? 9 : tipo === 'CE' ? 15 : 20"
+          />
+          @if (error('numeroDocumento')) {
+            <small>{{ error('numeroDocumento') }}</small>
+          }
+        </label>
+        @if (tipo === 'NIT') {
+          <label class="dato-envio w-12">
+            DV
+            <input
+              formControlName="digitoVerificacion"
+              formato="entero"
+              inputmode="numeric"
+              maxlength="1"
+              class="entrada-envio text-center"
+              [attr.aria-invalid]="!!error('digitoVerificacion')"
+            />
+            @if (error('digitoVerificacion')) {
+              <small>{{ error('digitoVerificacion') }}</small>
+            }
+          </label>
+        }
+      </div>
+    </div>
+
+    @if (tipo === 'NIT') {
+      <label class="dato-envio col-span-full">
+        Razón social
+        <input
+          formControlName="razonSocial"
+          formato="empresa"
+          maxlength="200"
+          class="entrada-envio"
+          [attr.aria-invalid]="!!error('razonSocial')"
+        />
+        @if (error('razonSocial')) {
+          <small>{{ error('razonSocial') }}</small>
+        }
+      </label>
+    } @else {
+      @for (nombre of nombres; track nombre[0]) {
+        <label class="dato-envio">
+          {{ nombre[1] }}
+          <input
+            [formControlName]="nombre[0]"
+            formato="letras"
+            maxlength="100"
+            class="entrada-envio"
+            [attr.aria-invalid]="!!error(nombre[0])"
+            [placeholder]="$odd ? 'Opcional' : ''"
+          />
+          @if (error(nombre[0])) {
+            <small>{{ error(nombre[0]) }}</small>
+          }
+        </label>
+      }
+    }
+
+    @let etiquetaCiudad = origen ? 'Ciudad de origen' : 'Ciudad de destino';
+    <div class="dato-envio">
+      {{ etiquetaCiudad }}
+      <env-buscador-catalogo
+        formControlName="codigoCiudad"
+        [opciones]="ciudades()"
+        [etiqueta]="etiquetaCiudad"
+        [invalido]="!!error('codigoCiudad')"
+      />
+      @if (error('codigoCiudad')) {
+        <small>{{ error('codigoCiudad') }}</small>
+      }
+    </div>
+    <label class="dato-envio">
+      Teléfono
+      <input
+        class="entrada-envio"
+        formControlName="telefono"
+        formato="entero"
+        inputmode="tel"
+        maxlength="10"
+        placeholder="10 dígitos"
+        [attr.aria-invalid]="!!error('telefono')"
+      />
+      @if (error('telefono')) {
+        <small>{{ error('telefono') }}</small>
+      }
+    </label>
+    <label class="dato-envio col-span-full">
+      Dirección
+      <input
+        formControlName="direccion"
+        formato="direccion"
+        maxlength="200"
+        class="entrada-envio"
+        placeholder="Calle, número y complemento"
+        [attr.aria-invalid]="!!error('direccion')"
+      />
+      @if (error('direccion')) {
+        <small>{{ error('direccion') }}</small>
+      }
+    </label>
+  </div>
+</fieldset>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cielo" x2="0" y2="1">
+      <stop stop-color="#073b37"/><stop offset=".2" stop-color="#267968"/><stop offset=".42" stop-color="#87c9a7"/><stop offset=".53" stop-color="#cdf3c8"/>
+    </linearGradient>
+    <radialGradient id="amanecer">
+      <stop stop-color="#fff7cd" stop-opacity=".85"/><stop offset=".47" stop-color="#e4ffb7" stop-opacity=".28"/><stop offset="1" stop-color="#b4efb5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sierra" x2="0" y2="1">
+      <stop stop-color="#398578"/><stop offset=".38" stop-color="#69b299"/><stop offset="1" stop-color="#d5f3c3"/>
+    </linearGradient>
+    <linearGradient id="bosque" x2=".22" y2="1">
+      <stop stop-color="#115c51"/><stop offset=".5" stop-color="#28836b"/><stop offset="1" stop-color="#85c6a0"/>
+    </linearGradient>
+    <linearGradient id="ladera" x2=".08" y2="1">
+      <stop stop-color="#09473e"/><stop offset=".6" stop-color="#11634e"/><stop offset="1" stop-color="#459475"/>
+    </linearGradient>
+    <linearGradient id="valle" x2=".09" y2="1">
+      <stop stop-color="#145743"/><stop offset="1" stop-color="#052f2d"/>
+    </linearGradient>
+    <linearGradient id="sombra" x2="0" y2="1"><stop stop-color="#001e22" stop-opacity="0"/><stop offset="1" stop-color="#001c1b" stop-opacity=".7"/></linearGradient>
+    <filter id="relieve" x="-5%" width="110%" y="-20%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .014" numOctaves="5" seed="17" result="roca"/>
+      <feDisplacementMap in="SourceGraphic" in2="roca" scale="65" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="textura"><feTurbulence baseFrequency=".8" numOctaves="3" type="fractalNoise" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="difuso"><feGaussianBlur stdDeviation="13"/></filter>
+    <g id="cota" fill="none" stroke="#b3ffda" stroke-width="1.1">
+      <path id="curva" d="M-140 88C78 18 9 155 139 134S322 53 430 89S604 209 736 73S912 31 1077-80"/>
+      <use xlink:href="#curva" y="11"/><use xlink:href="#curva" y="22"/><use xlink:href="#curva" y="33"/><use xlink:href="#curva" y="44"/><use xlink:href="#curva" y="55"/><use xlink:href="#curva" y="66"/><use xlink:href="#curva" y="77"/><use xlink:href="#curva" y="88"/><use xlink:href="#curva" y="99"/><use xlink:href="#curva" y="110"/>
+    </g>
+    <path id="pino" d="M0 0-4 19-2 18-7 29-4 28-10 42-5 40-13 56-8 53-15 68-2 65-2 77H2V65L15 68 9 54 13 56 6 40 10 42 4 28 7 29 2 18 4 19Z"/>
+    <g id="arboleda"><use xlink:href="#pino"/><use xlink:href="#pino" transform="translate(14 31) scale(.65)"/><use xlink:href="#pino" transform="translate(33 18) scale(.82)"/><use xlink:href="#pino" transform="translate(46 43) scale(.52)"/><use xlink:href="#pino" transform="translate(68 3) scale(1.15)"/><use xlink:href="#pino" transform="translate(87 36) scale(.73)"/></g>
+    <g id="pinar"><use xlink:href="#arboleda"/><use xlink:href="#arboleda" transform="translate(95 19) scale(.87)"/><use xlink:href="#arboleda" transform="translate(177 40) scale(.71)"/><use xlink:href="#arboleda" transform="translate(249 26) scale(1.1)"/></g>
+    <pattern id="puntos" width="139" height="117" patternUnits="userSpaceOnUse"><circle cx="4" cy="36" r="1.1" fill="white"/><circle cx="87" cy="95" r=".7" fill="white"/><circle cx="115" cy="61" r=".6" fill="white"/></pattern>
+  </defs>
+  <path fill="url(#cielo)" d="M0 0H1440V900H0Z"/>
+  <ellipse cx="329" cy="357" rx="473" ry="302" fill="url(#amanecer)"/>
+  <path fill="url(#puntos)" opacity=".32" d="M0 0H1440V222H0Z"/>
+  <g opacity=".11"><use xlink:href="#cota" transform="translate(-145 -124) rotate(16)"/><use xlink:href="#cota" transform="translate(830 118) rotate(-23)"/></g>
+  <g fill="#edffe4" opacity=".36" filter="url(#difuso)"><ellipse cx="193" cy="368" rx="325" ry="13"/><ellipse cx="1124" cy="344" rx="325" ry="9"/></g>
+  <g fill="none" stroke="#235e52" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M135 258q7-3 13 4 3-8 11-8m-46 24q5-1 9 3 3-6 7-6m56-32q5-2 8 2 2-5 6-5"/></g>
+  <g filter="url(#relieve)">
+    <path fill="#8ac3a1" d="M-60 323 74 366 175 348 250 388 326 350 377 371 463 303 558 345 835 362 990 329 1087 305 1185 357 1342 266 1510 288V650H-60Z"/>
+    <path fill="url(#sierra)" d="M-60 280 37 314 85 309 183 391 258 425 324 409 415 445 563 423 786 404 914 367 995 403 1091 374 1121 344 1174 365 1302 289 1443 243 1510 260V640H-60Z"/>
+    <path fill="url(#bosque)" d="M-60 341 65 380 165 446 236 468 311 495 409 442 501 463 666 523 840 484 976 429 1024 453 1101 425 1187 390 1344 354 1456 287 1510 297V716H-60Z"/>
+    <path fill="url(#ladera)" d="M-60 410 112 463 243 513 328 578 423 582 620 678 868 568 962 503 1069 510 1168 478 1305 431 1410 358 1510 366V826H-60Z"/>
+    <path fill="#8ce0a9" opacity=".23" d="M-40 544 34 565 122 579 262 656 469 611 649 685 954 634 1237 555 1384 513 1500 462V800H-40Z"/>
+    <path fill="url(#valle)" d="M-70 502 24 551 125 604 222 662 332 692 422 745 611 782 818 727 981 629 1123 597 1267 547 1375 505 1510 490V970H-70Z"/>
+  </g>
+  <path fill="#063b32" d="M0 659Q109 698 255 756T586 860L910 815Q1163 729 1440 595V900H0Z"/>
+  <g fill="#063b32"><use xlink:href="#pinar" transform="translate(0 598) rotate(19) scale(.95)"/><use xlink:href="#pinar" transform="translate(241 730) rotate(12) scale(.55)"/><use xlink:href="#pinar" transform="translate(1440 540) scale(-1 1) rotate(22)"/><use xlink:href="#pinar" transform="translate(1150 680) scale(-.6 .6) rotate(15)"/></g>
+  <path fill="#052e2a" d="M0 790Q378 832 599 887L945 863Q1174 795 1440 738V900H0Z"/>
+  <g fill="#052e2a"><use xlink:href="#pinar" transform="translate(0 706) rotate(6) scale(1.35)"/><use xlink:href="#pinar" transform="translate(1446 646) scale(-1.4 1.4) rotate(14)"/></g>
+  <path fill="url(#sombra)" d="M0 635H1440V900H0Z"/>
+  <path fill="#fff" filter="url(#textura)" opacity=".095" d="M0 0H1440V900H0Z"/>
+</svg>

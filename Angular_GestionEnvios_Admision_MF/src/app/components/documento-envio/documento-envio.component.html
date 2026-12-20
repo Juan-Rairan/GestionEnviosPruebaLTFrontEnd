@@ -1,0 +1,64 @@
+@if (datos(); as documento) {
+<div class="border-b border-borde pb-5 pr-9">
+  <p class="mb-2 text-xs font-bold tracking-widest text-ruta uppercase">
+    Gestión de envíos · {{ fecha(documento.fechaRegistro) }}
+  </p>
+  <h2 class="text-2xl font-extrabold">
+    {{ 'titular' in documento ? 'Factura de venta N.º ' + documento.numeroFactura : 'Remesa N.º ' +
+    documento.numeroRemesa }}
+  </h2>
+  @if ('titular' in documento) {
+  <p class="mt-1 text-sm">Remesa N.º {{ documento.numeroRemesa }}</p>
+  }
+</div>
+<div class="grid gap-5 py-6 sm:grid-cols-2">
+  @for (persona of ('titular' in documento ? [documento.titular] : [documento.remitente,
+  documento.destinatario]); track $index) {
+  <div class="space-y-1 text-sm wrap-anywhere">
+    <h3 class="font-bold text-ruta">
+      {{ 'titular' in documento ? 'Titular de la factura' : $first ? 'Remitente' : 'Destinatario' }}
+    </h3>
+    <strong
+      >{{ persona.razonSocial || [persona.primerNombre, persona.segundoNombre, persona.primerApellido,
+      persona.segundoApellido].join(' ') }}</strong
+    >
+    <p>
+      {{ persona.tipoDocumento }} {{ persona.numeroDocumento }}{{ persona.digitoVerificacion != null ? '-' +
+      persona.digitoVerificacion : '' }}
+    </p>
+    <p>{{ persona.direccion }} · {{ persona.ciudad }}</p>
+    <p>Tel. {{ persona.telefono }}</p>
+  </div>
+  }
+</div>
+<dl
+  class="grid grid-cols-[1fr_auto] gap-y-3 border-y border-borde py-5 text-sm [&_dd]:text-right [&_dd]:font-bold"
+>
+  @if ('titular' in documento) {
+  <dt>Transporte de paquete</dt>
+  <dd>{{ pesos(documento.valorBruto) }}</dd>
+  <dt>Recargo {{ porcentaje(documento.porcentajeRecargo) }}</dt>
+  <dd>{{ pesos(documento.valorRecargo) }}</dd>
+  <dt>Subtotal</dt>
+  <dd>{{ pesos(documento.subtotal) }}</dd>
+  <dt>IVA {{ porcentaje(documento.porcentajeIva) }}</dt>
+  <dd>{{ pesos(documento.valorIva) }}</dd>
+  <dt class="text-lg font-bold">Total a pagar</dt>
+  <dd class="text-lg text-ruta">{{ pesos(documento.totalPagar) }}</dd>
+  } @else {
+  <dt>Peso</dt>
+  <dd>{{ documento.peso }} kg</dd>
+  <dt>Dimensiones</dt>
+  <dd>{{ documento.largo }} × {{ documento.ancho }} × {{ documento.alto }} m</dd>
+  <dt>Volumen</dt>
+  <dd>{{ documento.volumen }} m³</dd>
+  <dt>Valor declarado</dt>
+  <dd>{{ pesos(documento.valorDeclarado) }}</dd>
+  }
+</dl>
+<button type="button" class="accion mt-6 print:hidden" (click)="imprimir()">
+  <svg lucidePrinter class="size-4"></svg>Imprimir o guardar PDF
+</button>
+} @else {
+<p role="status">{{ error() || 'Consultando documento…' }}</p>
+}

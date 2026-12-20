@@ -1,0 +1,184 @@
+<div class="mx-auto max-w-[1360px] px-3 py-5 min-[420px]:px-5 sm:px-6 lg:px-8 lg:py-7 portatil:py-3!">
+  @if (estado.venta(); as venta) {
+    <section class="panel mx-auto mt-8 max-w-xl text-center">
+      <svg lucideCircleCheck class="mx-auto my-4 size-14 text-hoja"></svg>
+      <h1 class="text-2xl font-extrabold">Envío registrado</h1>
+      <p class="mt-4 text-pizarra">Número de remesa</p>
+      <strong class="text-4xl text-ruta">{{ venta.numeroRemesa }}</strong>
+      <p class="my-5">Factura {{ venta.numeroFactura }} · {{ pesos(venta.liquidacion.totalPagar) }}</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button class="accion" (click)="imprimir(venta.numeroRemesa, 'remesa')">Imprimir remesa</button>
+        <button class="accion" (click)="imprimir(venta.numeroRemesa, 'factura')">Generar factura</button>
+      </div>
+      <button class="mt-6 cursor-pointer font-bold text-ruta underline" (click)="nuevoEnvio()">
+        Registrar otro envío
+      </button>
+    </section>
+  } @else if (!estado.configuracion()) {
+    <p role="status">{{ estado.error() || 'Consultando ciudades y tarifas…' }}</p>
+    @if (estado.error()) {
+      <button class="accion mt-4" (click)="estado.cargarDatos()">Reintentar</button>
+    }
+  } @else {
+    <h1
+      class="mb-5 text-2xl font-extrabold tracking-tight text-pino sm:text-[26px] portatil:mb-3 portatil:text-[22px]!"
+    >
+      Registrar envío
+    </h1>
+    <form
+      class="grid min-w-0 items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(292px,24%)] xl:gap-5"
+      (submit)="$event.preventDefault(); confirmar()"
+      novalidate
+    >
+      <fieldset
+        class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:gap-5 portatil:gap-y-3!"
+        [disabled]="estado.ocupado()"
+      >
+        <env-participante
+          class="min-w-0"
+          titulo="Remitente"
+          [grupo]="remitente"
+          [ciudades]="estado.ciudades()"
+          [documentos]="estado.documentos()"
+        />
+        <env-participante
+          class="min-w-0"
+          titulo="Destinatario"
+          [grupo]="destinatario"
+          [ciudades]="estado.ciudades()"
+          [documentos]="estado.documentos()"
+        />
+
+        <section class="tarjeta-envio col-span-full" [formGroup]="medidas">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 portatil:mb-2.5">
+            <h2 class="titulo-envio mb-0!">
+              <span class="icono-envio"><svg lucidePackage class="size-[18px]"></svg></span>Datos del paquete
+            </h2>
+            <p id="ayuda-medidas" class="text-xs font-medium text-pizarra">
+              Dimensiones en metros · 50 cm = 0,50 m
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-[repeat(4,minmax(0,1fr))_1.6fr]">
+            @for (campo of campos; track campo[0]) {
+              @let invalido = medidas.controls[campo[0]].invalid && medidas.controls[campo[0]].touched;
+              @let dimension = !$first && !$last;
+              <label class="dato-envio max-md:last:col-span-full">
+                {{ campo[1] }}
+                <span class="relative">
+                  <input
+                    class="entrada-envio pr-10 tabular-nums"
+                    [formControlName]="campo[0]"
+                    [formato]="$last ? 'entero' : 'decimal'"
+                    [inputMode]="$last ? 'numeric' : 'decimal'"
+                    [maxLength]="$last ? 8 : 11"
+                    [placeholder]="$last ? '0' : '0,00'"
+                    [attr.aria-describedby]="dimension ? 'ayuda-medidas' : null"
+                    [attr.aria-invalid]="invalido || (dimension && !!estado.excesoVolumen())"
+                  />
+                  <span
+                    class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-pizarra"
+                    >{{ campo[2] }}</span
+                  >
+                </span>
+                @if (invalido) {
+                  <small class="text-xs text-alerta">Ingresa un valor positivo.</small>
+                }
+              </label>
+            }
+          </div>
+        </section>
+      </fieldset>
+
+      @let total = estado.liquidacion();
+      <aside
+        class="min-w-0 overflow-hidden rounded-2xl border border-borde/80 bg-white shadow-[0_5px_16px_-9px_#083d3338] min-[1100px]:sticky min-[1100px]:top-5"
+      >
+        <h2
+          class="relative isolate flex items-center gap-2.5 overflow-hidden bg-pino px-5 py-5 text-base font-bold tracking-tight text-white"
+        >
+          <svg lucideReceiptText class="size-5 text-menta"></svg> Resumen del envío
+          <svg
+            aria-hidden="true"
+            class="absolute right-0 -z-10 h-full w-28 text-menta/50"
+            viewBox="0 0 112 64"
+            fill="none"
+          >
+            <path
+              d="M3 72C-4 24 116 64 76 25S117 17 122-16"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-dasharray="3 4"
+            />
+            <circle cx="76" cy="25" r="8" fill="currentColor" opacity=".3" />
+            <circle cx="76" cy="25" r="3" fill="#6ee7b7" />
+          </svg>
+        </h2>
+        <div
+          class="grid min-w-0 gap-5 p-5 tabular-nums md:max-[1100px]:grid-cols-2 md:max-[1100px]:items-center"
+        >
+          <div class="grid min-w-0 gap-5">
+            <div class="grid grid-cols-2 divide-x divide-borde text-xs font-semibold text-pizarra">
+              <div class="pr-2">
+                <span class="flex items-center gap-1.5"
+                  ><svg lucideWeight class="size-4 text-ruta"></svg>Peso</span
+                >
+                <strong class="mt-1.5 block text-sm wrap-anywhere text-tinta"
+                  >{{ estado.paquete().peso }} kg</strong
+                >
+              </div>
+              <div class="pl-4">
+                <span class="flex items-center gap-1.5"
+                  ><svg lucideBox class="size-4 text-ruta"></svg>Volumen</span
+                >
+                <strong
+                  class="mt-1.5 block text-sm wrap-anywhere text-tinta"
+                  [class.text-alerta]="!!estado.excesoVolumen()"
+                  >{{ estado.volumenFormateado() }} m³</strong
+                >
+              </div>
+            </div>
+            <dl
+              class="grid gap-3.5 border-t border-borde/80 pt-4 text-sm font-medium text-pizarra [&>div]:flex [&>div]:justify-between [&>div]:gap-2 [&_dd]:text-right [&_dd]:font-bold [&_dd]:text-tinta"
+            >
+              <div>
+                <dt>Valor bruto</dt>
+                <dd>{{ total ? pesos(total.valorBruto) : '—' }}</dd>
+              </div>
+              <div>
+                <dt>Recargo {{ total ? porcentaje(total.porcentajeRecargo) : '' }}</dt>
+                <dd>{{ total ? pesos(total.valorRecargo) : '—' }}</dd>
+              </div>
+              <div>
+                <dt>Subtotal</dt>
+                <dd>{{ total ? pesos(total.subtotal) : '—' }}</dd>
+              </div>
+              <div>
+                <dt>IVA {{ total ? porcentaje(total.porcentajeIva) : '' }}</dt>
+                <dd>{{ total ? pesos(total.valorIva) : '—' }}</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="grid min-w-0 gap-4">
+            <div class="rounded-xl bg-[#e8f8f1] p-4 text-sm font-semibold text-pino" aria-live="polite">
+              Total a pagar
+              <strong class="mt-1 block text-2xl tracking-tight wrap-anywhere text-ruta">{{
+                pesos(total?.totalPagar ?? 0)
+              }}</strong>
+            </div>
+            @if (estado.restriccion() || estado.error()) {
+              <p role="alert" class="text-sm text-alerta">{{ estado.restriccion() || estado.error() }}</p>
+            }
+            <button
+              type="submit"
+              class="accion w-full"
+              [disabled]="estado.ocupado() || !!estado.restriccion()"
+            >
+              {{ estado.ocupado() ? 'Registrando…' : 'Confirmar venta' }}
+              <svg lucideArrowRight class="size-4"></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  }
+</div>

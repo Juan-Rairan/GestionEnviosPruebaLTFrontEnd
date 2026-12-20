@@ -1,0 +1,55 @@
+@import '@fontsource-variable/manrope/index.css';
+@import 'tailwindcss' source(none);
+@source '../../Angular_GestionEnvios_Orquestador_MF/src';
+@source '../../Angular_GestionEnvios_Autenticacion_MF/src';
+@source '../../Angular_GestionEnvios_Admision_MF/src';
+@source '../../Angular_GestionEnvios_Reportes_MF/src';
+@source '../**/*.{html,ts}';
+@custom-variant compacto (@media (max-height: 780px));
+@custom-variant bajo (@media (max-height: 610px));
+@custom-variant portatil (@media (min-width: 1100px) and (max-height: 780px));
+
+@theme {
+  --font-sans: 'Manrope Variable', sans-serif;
+  --color-pino: #083d33;
+  --color-tinta: #102e29;
+  --color-ruta: #047857;
+  --color-hoja: #059669;
+  --color-menta: #34d399;
+  --color-bruma: #eff6f3;
+  --color-pizarra: #506c65;
+  --color-borde: #d1dfda;
+  --color-alerta: #ab3039;
+}
+
+@utility campo {
+  @apply w-full rounded-xl border border-borde bg-white px-3.5 py-3 text-sm font-medium text-tinta outline-none transition placeholder:text-pizarra/65 focus:border-hoja focus:ring-3 focus:ring-menta/20 aria-invalid:border-alerta;
+}
+
+@utility accion {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-ruta px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-pino focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-menta disabled:cursor-wait disabled:opacity-65;
+}
+
+@utility panel {
+  @apply rounded-2xl border border-borde/80 bg-white p-5 shadow-sm sm:p-6;
+}
+
+@utility tarjeta-envio {
+  @apply min-w-0 rounded-2xl border border-[#dce8e3] bg-white p-4 shadow-[0_3px_10px_-6px_#083d3326] sm:p-5 portatil:py-3.5!;
+}
+
+@utility titulo-envio {
+  @apply mb-4 flex items-center gap-2.5 text-base font-extrabold tracking-tight text-pino portatil:mb-2.5;
+}
+
+@utility icono-envio {
+  @apply grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#e0f7ee] text-ruta portatil:size-7;
+}
+
+@utility dato-envio {
+  @apply grid min-w-0 content-start gap-1.5 text-[13px] leading-4 font-semibold text-[#324f48] portatil:gap-1;
+}
+
+@utility entrada-envio {
+  @apply h-11 w-full min-w-0 rounded-[9px] border border-borde bg-[#fbfdfc] px-3 text-base font-medium text-tinta outline-none transition placeholder:text-pizarra/65 focus:border-hoja focus:bg-white focus:ring-3 focus:ring-menta/15 aria-invalid:border-alerta sm:h-10 sm:text-sm portatil:h-[34px]!;
+}

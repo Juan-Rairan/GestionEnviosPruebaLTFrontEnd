@@ -1,0 +1,5 @@
+{
+  "autenticacion": "http://localhost:4201/main.js",
+  "admision": "http://localhost:4202/main.js",
+  "reportes": "http://localhost:4203/main.js"
+}
