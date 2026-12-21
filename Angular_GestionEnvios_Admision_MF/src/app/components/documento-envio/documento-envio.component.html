@@ -59,6 +59,8 @@
 <button type="button" class="accion mt-6 print:hidden" (click)="imprimir()">
   <svg lucidePrinter class="size-4"></svg>Imprimir o guardar PDF
 </button>
+} @else if (error()) {
+<p role="alert" class="text-alerta">{{ error() }}</p>
 } @else {
-<p role="status">{{ error() || 'Consultando documento…' }}</p>
+<env-carga vista="documento" />
 }

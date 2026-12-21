@@ -1,11 +1,14 @@
-@if (sesion.usuario()) {
+@if (vistaInicial(); as vista) {
+  <div class="h-27 bg-pino sm:h-16 portatil:h-[52px]!" aria-hidden="true"></div>
+  <env-vista-carga [vista]="vista" />
+} @else if (sesion.usuario()) {
   <header class="bg-pino text-white print:hidden">
     <div
       class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 portatil:py-1.5"
     >
       <a routerLink="/admision"><img src="marca.svg" alt="Gestión de envíos" class="size-8" /></a>
       <nav
-        class="order-last flex w-full gap-1 text-sm font-semibold sm:order-none sm:mr-auto sm:w-auto sm:border-l sm:border-white/20 sm:pl-5 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-menta"
+        class="flex gap-1 text-sm font-semibold max-sm:order-last max-sm:w-full sm:mr-auto sm:border-l sm:border-white/20 sm:pl-5 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-menta"
       >
         <a
           routerLink="/admision"

@@ -4,6 +4,8 @@ import { LucideChartColumn, LucideLogOut, LucidePackagePlus, LucideTimerOff, Luc
 import type { SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
 import { Sesion } from '@app/seguridad/sesion';
 import { ContenedorRemoto } from '../../components/contenedor-remoto/contenedor-remoto.component';
+import { VistaCarga } from '../../components/vista-carga/vista-carga.component';
+import { CargadorRemotos, type Remoto } from '../../services/cargador-remotos.service';
 
 @Component({
   selector: 'env-portal',
@@ -12,6 +14,7 @@ import { ContenedorRemoto } from '../../components/contenedor-remoto/contenedor-
     RouterLink,
     RouterLinkActive,
     ContenedorRemoto,
+    VistaCarga,
     LucideChartColumn,
     LucidePackagePlus,
     LucideLogOut,
@@ -29,6 +32,8 @@ import { ContenedorRemoto } from '../../components/contenedor-remoto/contenedor-
 export class Portal {
   readonly sesion = inject(Sesion);
   private readonly rutas = inject(Router);
+  private readonly cargador = inject(CargadorRemotos);
+  readonly vistaInicial = signal<Remoto | null>(null);
   readonly documento = signal<SolicitudDocumento | null>(null);
   readonly aviso = signal('');
   private readonly avisoVencimiento = viewChild.required<ElementRef<HTMLDialogElement>>('avisoVencimiento');
@@ -41,6 +46,18 @@ export class Portal {
       this.avisoVencimiento().nativeElement.showModal();
       void this.rutas.navigateByUrl('/ingreso', { replaceUrl: true });
     });
+  }
+
+  async ngOnInit(): Promise<void> {
+    if (sessionStorage.getItem('senda:sesion')) {
+      const vista = location.pathname === '/reportes' ? 'reportes' : 'admision';
+      this.vistaInicial.set(vista);
+      // Solo se descarga el módulo. Los guards y las consultas esperan a que se restaure la sesión.
+      void this.cargador.cargar(vista).catch(() => undefined);
+      await this.sesion.restaurarSesion();
+      this.vistaInicial.set(null);
+    }
+    this.rutas.initialNavigation();
   }
 
   abrirAdmision(): void {

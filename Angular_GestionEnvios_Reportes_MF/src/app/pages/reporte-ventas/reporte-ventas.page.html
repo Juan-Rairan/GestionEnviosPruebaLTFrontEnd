@@ -60,7 +60,7 @@
     <p role="alert" class="mb-4 text-alerta">{{ error() }}</p>
   }
   @if (cargando()) {
-    <p role="status" class="py-8 text-center text-pizarra">Consultando ventas…</p>
+    <env-carga vista="ventas" />
   } @else if (pagina(); as actual) {
     <section class="overflow-hidden rounded-2xl border border-borde bg-white shadow-sm">
       @if (actual.ventas.length) {

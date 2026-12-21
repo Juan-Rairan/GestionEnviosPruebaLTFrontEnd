@@ -1,5 +1,9 @@
 @import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@layer utilities {
+  :where(env-reportes) {
+    @tailwind utilities source(none);
+  }
+}
 @source './app';
 @source not './app/**/*.spec.ts';
 

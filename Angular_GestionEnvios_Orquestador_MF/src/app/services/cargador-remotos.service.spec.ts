@@ -17,6 +17,17 @@ describe('CargadorRemotos', () => {
     document.head.querySelectorAll('link[href*="remoto-prueba"]').forEach((enlace) => enlace.remove());
   });
 
+  it('comparte el manifiesto entre secciones y vuelve a consultarlo tras una descarga fallida', async () => {
+    cargarManifiesto.mockResolvedValue({
+      json: async () => ({ admision: 'http://[', reportes: 'http://[' }),
+    });
+    const cargas = await Promise.allSettled([cargador.cargar('admision'), cargador.cargar('reportes')]);
+    expect(cargas.map((carga) => carga.status)).toEqual(['rejected', 'rejected']);
+    expect(cargarManifiesto).toHaveBeenCalledTimes(1);
+    await expect(cargador.cargar('reportes')).rejects.toThrow();
+    expect(cargarManifiesto).toHaveBeenCalledTimes(2);
+  });
+
   it('comparte la solicitud en curso y permite reintentar tras un error de red', async () => {
     cargarManifiesto
       .mockRejectedValueOnce(new Error('Sin conexión'))

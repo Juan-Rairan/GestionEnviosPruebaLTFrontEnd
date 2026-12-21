@@ -19,6 +19,37 @@
   --color-alerta: #ab3039;
 }
 
+.inicio {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  background: var(--color-pino);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arranque {
+    animation: avance 1s ease-in-out infinite alternate;
+  }
+  .inicio img {
+    animation: pulso-marca 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes avance {
+  to { transform: translateX(200%); }
+}
+
+@keyframes pulso-marca {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
 @utility campo {
   @apply w-full rounded-xl border border-borde bg-white px-3.5 py-3 text-sm font-medium text-tinta outline-none transition placeholder:text-pizarra/65 focus:border-hoja focus:ring-3 focus:ring-menta/20 aria-invalid:border-alerta;
 }

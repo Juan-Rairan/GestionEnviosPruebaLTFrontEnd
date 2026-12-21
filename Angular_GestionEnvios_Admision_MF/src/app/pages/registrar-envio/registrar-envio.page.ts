@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -28,6 +28,7 @@ function medida(): FormControl<string> {
 
 @Component({
   selector: 'env-registro',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [AdmisionEstado],
   imports: [
     FormularioParticipante,

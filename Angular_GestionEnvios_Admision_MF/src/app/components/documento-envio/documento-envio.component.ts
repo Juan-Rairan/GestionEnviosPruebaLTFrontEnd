@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input, signal } from '@angular/core';
 import { LucidePrinter } from '@lucide/angular';
 import type { SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
 import { fechaColombia, pesos, porcentaje, obtenerMensaje } from '@app/utils/formatos';
@@ -7,6 +7,7 @@ import type { Factura, Remesa } from '../../utils/interfaces/envio.interface';
 
 @Component({
   selector: 'env-vista-documento',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [LucidePrinter],
   templateUrl: './documento-envio.component.html',
 })

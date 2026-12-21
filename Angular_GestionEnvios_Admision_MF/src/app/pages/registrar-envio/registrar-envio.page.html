@@ -15,9 +15,11 @@
       </button>
     </section>
   } @else if (!estado.configuracion()) {
-    <p role="status">{{ estado.error() || 'Consultando ciudades y tarifas…' }}</p>
     @if (estado.error()) {
+      <p role="alert" class="text-alerta">{{ estado.error() }}</p>
       <button class="accion mt-4" (click)="estado.cargarDatos()">Reintentar</button>
+    } @else {
+      <env-carga vista="formulario" />
     }
   } @else {
     <h1

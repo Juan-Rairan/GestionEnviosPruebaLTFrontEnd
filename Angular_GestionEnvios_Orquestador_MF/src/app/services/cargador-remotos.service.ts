@@ -12,12 +12,14 @@ interface ModuloRemoto {
 export class CargadorRemotos {
   private readonly sesion = inject(Sesion);
   private readonly cargas = new Map<Remoto, Promise<void>>();
+  private manifiesto?: Promise<Record<Remoto, string>>;
 
   cargar(nombre: Remoto): Promise<void> {
     const anterior = this.cargas.get(nombre);
     if (anterior) return anterior;
     const carga = this.registrar(nombre).catch((error: unknown) => {
       this.cargas.delete(nombre);
+      this.manifiesto = undefined;
       throw error;
     });
     this.cargas.set(nombre, carga);
@@ -25,8 +27,10 @@ export class CargadorRemotos {
   }
 
   private async registrar(nombre: Remoto): Promise<void> {
-    const respuesta = await fetch('/microfrontends.json', { signal: AbortSignal.timeout(10000) });
-    const entradas: Record<Remoto, string> = await respuesta.json();
+    this.manifiesto ??= fetch('/microfrontends.json', { signal: AbortSignal.timeout(10000) }).then(
+      (respuesta) => respuesta.json(),
+    );
+    const entradas = await this.manifiesto;
     const entrada = new URL(entradas[nombre], document.baseURI);
     const [modulo]: [ModuloRemoto, void] = await Promise.all([
       import(/* @vite-ignore */ entrada.href),

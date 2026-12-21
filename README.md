@@ -28,6 +28,8 @@ npm run start:all
 
 Espera a que los cuatro proyectos terminen de compilar y abre **[http://localhost:4200](http://localhost:4200)**. Deja la terminal abierta mientras usas el portal. La próxima vez basta con este paso si la API ya está en ejecución.
 
+`start:all` ejecuta los cuatro servidores locales con los paquetes optimizados para reducir la descarga inicial. Si necesitas depurar el TypeScript, detén los servidores y ejecuta `npm start` desde la carpeta de cada proyecto en terminales independientes.
+
 | Microfrontend | Puerto | Función |
 | --- | --- | --- |
 | Orquestador | 4200 | Navegación, sesión y carga de los demás módulos. |
