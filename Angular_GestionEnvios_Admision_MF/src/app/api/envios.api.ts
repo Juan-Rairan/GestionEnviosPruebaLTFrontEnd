@@ -11,8 +11,12 @@ export class EnviosApi {
     return Promise.all([
       this.cliente.consultar<ElementoCatalogo[]>('obtenerCiudades'),
       this.cliente.consultar<ElementoCatalogo[]>('obtenerTiposDocumento'),
-      this.cliente.consultar<Configuracion>('obtenerParametrosTarifarios'),
+      this.obtenerTarifas(),
     ]);
+  }
+
+  obtenerTarifas(): Promise<Configuracion> {
+    return this.cliente.consultar<Configuracion>('obtenerParametrosTarifarios');
   }
 
   registrarEnvio(registro: Registro): Promise<Venta> {

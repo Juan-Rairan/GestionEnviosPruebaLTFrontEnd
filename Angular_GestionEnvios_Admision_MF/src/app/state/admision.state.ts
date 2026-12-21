@@ -1,4 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, exhaustMap, filter, from, fromEvent, interval, map, merge } from 'rxjs';
 import { ElementoCatalogo, obtenerMensaje } from '@app/utils/formatos';
 import { calcularLiquidacion, calcularVolumen } from '../services/liquidacion.service';
 import type { Paquete } from '../utils/interfaces/liquidacion.interface';
@@ -15,6 +17,7 @@ export class AdmisionEstado {
   readonly paquete = signal<Paquete>({ peso: 0, largo: 0, ancho: 0, alto: 0, valorDeclarado: 0 });
   readonly ocupado = signal(false);
   readonly error = signal('');
+  readonly avisoTarifa = signal('');
   readonly venta = signal<Venta | null>(null);
   readonly volumen = computed(() => calcularVolumen(this.paquete()));
   readonly volumenFormateado = computed(() =>
@@ -39,8 +42,37 @@ export class AdmisionEstado {
     return '';
   });
 
+  constructor() {
+    merge(interval(5000), fromEvent(window, 'focus'), fromEvent(document, 'visibilitychange'))
+      .pipe(
+        filter(() => !document.hidden && !this.ocupado() && !this.venta() && !!this.configuracion()),
+        exhaustMap(() => {
+          const anterior = this.configuracion();
+          return from(this.api.obtenerTarifas()).pipe(
+            map((actual) => ({ anterior, actual })),
+            catchError(() => EMPTY), // Un fallo temporal no debe borrar la cotización ni detener las consultas.
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ anterior, actual }) => {
+        if (
+          this.venta() ||
+          this.ocupado() ||
+          this.configuracion() !== anterior ||
+          actual.version === anterior?.version
+        )
+          return;
+        this.configuracion.set(actual);
+        if (this.paquete().peso > 0 || this.paquete().valorDeclarado > 0) {
+          this.avisoTarifa.set('Las tarifas cambiaron. Revisa el nuevo total antes de confirmar.');
+        }
+      });
+  }
+
   async cargarDatos(): Promise<void> {
     this.error.set('');
+    this.avisoTarifa.set('');
     try {
       const [ciudades, documentos, configuracion] = await this.api.obtenerCatalogos();
       this.ciudades.set(ciudades);
@@ -56,6 +88,7 @@ export class AdmisionEstado {
     if (this.ocupado() || !tarifas || this.venta() || this.restriccion()) return;
     this.ocupado.set(true);
     this.error.set('');
+    this.avisoTarifa.set('');
     try {
       this.venta.set(
         await this.api.registrarEnvio({

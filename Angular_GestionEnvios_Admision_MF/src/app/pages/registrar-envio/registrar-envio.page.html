@@ -165,6 +165,9 @@
                 pesos(total?.totalPagar ?? 0)
               }}</strong>
             </div>
+            @if (estado.avisoTarifa()) {
+              <p role="status" class="text-sm font-semibold text-ruta">{{ estado.avisoTarifa() }}</p>
+            }
             @if (estado.restriccion() || estado.error()) {
               <p role="alert" class="text-sm text-alerta">{{ estado.restriccion() || estado.error() }}</p>
             }
