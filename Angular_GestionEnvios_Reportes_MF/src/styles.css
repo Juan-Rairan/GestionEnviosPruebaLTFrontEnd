@@ -1,6 +1,7 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source './app';
+@source not './app/**/*.spec.ts';
 
 @theme reference {
   --color-pino: #083d33;

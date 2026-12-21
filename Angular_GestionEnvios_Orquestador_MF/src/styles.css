@@ -1,6 +1,7 @@
 @import '@fontsource-variable/manrope/index.css';
 @import 'tailwindcss' source(none);
 @source './app';
+@source not './app/**/*.spec.ts';
 @source './index.html';
 @source inline('campo accion panel entrada-envio');
 @custom-variant portatil (@media (min-width: 1100px) and (max-height: 780px));

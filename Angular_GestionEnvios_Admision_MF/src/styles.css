@@ -1,6 +1,7 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source './app';
+@source not './app/**/*.spec.ts';
 @custom-variant portatil (@media (min-width: 1100px) and (max-height: 780px));
 
 @theme reference {

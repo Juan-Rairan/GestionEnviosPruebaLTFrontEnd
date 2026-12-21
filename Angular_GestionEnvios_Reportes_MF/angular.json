@@ -43,6 +43,15 @@
           },
           "defaultConfiguration": "production"
         },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts"],
+            "coverageReporters": ["text", "html", "lcovonly", "cobertura", "json-summary"]
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
