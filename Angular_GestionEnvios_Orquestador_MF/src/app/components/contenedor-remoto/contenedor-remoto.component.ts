@@ -1,14 +1,6 @@
-import {
-  Component,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-  DestroyRef,
-} from '@angular/core';
+import { Component, ElementRef, inject, input, signal, viewChild, DestroyRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import type { SolicitudDocumento } from '@compartido/comunicacion/contratos';
+import type { SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
 import { CargadorRemotos, type Remoto } from '../../services/cargador-remotos.service';
 
 @Component({

@@ -1,0 +1,13 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './app';
+
+@theme reference {
+  --color-pino: #083d33;
+  --color-ruta: #047857;
+  --color-hoja: #059669;
+  --color-bruma: #eff6f3;
+  --color-pizarra: #506c65;
+  --color-borde: #d1dfda;
+  --color-alerta: #ab3039;
+}

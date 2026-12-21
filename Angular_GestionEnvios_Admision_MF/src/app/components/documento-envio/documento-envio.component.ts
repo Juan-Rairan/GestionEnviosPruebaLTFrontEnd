@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { LucidePrinter } from '@lucide/angular';
-import { SolicitudDocumento, obtenerMensaje } from '@compartido/comunicacion/contratos';
-import { fechaColombia, pesos, porcentaje } from '@compartido/formatos';
+import type { SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
+import { fechaColombia, pesos, porcentaje, obtenerMensaje } from '@app/utils/formatos';
 import { EnviosApi } from '../../api/envios.api';
 import type { Factura, Remesa } from '../../utils/interfaces/envio.interface';
 

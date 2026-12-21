@@ -1,6 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { obtenerMensaje } from '@compartido/comunicacion/contratos';
-import { ElementoCatalogo } from '@compartido/formatos';
+import { ElementoCatalogo, obtenerMensaje } from '@app/utils/formatos';
 import { calcularLiquidacion, calcularVolumen } from '../services/liquidacion.service';
 import type { Paquete } from '../utils/interfaces/liquidacion.interface';
 import type { Participante } from '../utils/interfaces/participante.interface';

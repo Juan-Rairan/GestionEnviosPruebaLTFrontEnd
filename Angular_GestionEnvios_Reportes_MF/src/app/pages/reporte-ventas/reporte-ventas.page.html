@@ -29,12 +29,13 @@
         formControlName="hasta"
         [attr.min]="filtros.controls.desde.value || null"
     /></label>
-    @for (campo of ['origen', 'destino']; track campo) {
+    @for (campo of camposCiudad; track campo) {
       @let etiqueta = $first ? 'Origen' : 'Destino';
       <div class="grid min-w-0 gap-2">
         {{ etiqueta }}
         <env-buscador-catalogo
-          [formControlName]="campo"
+          [codigo]="filtros.controls[campo].value"
+          (cambio)="cambiarCiudad(campo, $event)"
           [opciones]="ciudades()"
           [etiqueta]="etiqueta"
           [opcional]="true"

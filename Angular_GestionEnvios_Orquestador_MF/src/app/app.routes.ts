@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { Sesion } from '@compartido/seguridad/sesion';
+import { Sesion } from '@app/seguridad/sesion';
 import { ContenedorRemoto } from './components/contenedor-remoto/contenedor-remoto.component';
 
 const validarSesion: CanActivateFn = () => !!inject(Sesion).usuario() || inject(Router).parseUrl('/ingreso');

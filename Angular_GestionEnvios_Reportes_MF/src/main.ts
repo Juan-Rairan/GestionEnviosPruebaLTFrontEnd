@@ -1,7 +1,12 @@
-import { ClientePortal } from '@compartido/comunicacion/contratos';
-import { registrarElementos } from '@compartido/comunicacion/elementos';
+import { createApplication } from '@angular/platform-browser';
+import { createCustomElement } from '@angular/elements';
+import { ClientePortal } from '@app/utils/interfaces/portal.interface';
 import { ReporteVentas } from './app/pages/reporte-ventas/reporte-ventas.page';
 
-export function registrar(cliente: ClientePortal): Promise<void> {
-  return registrarElementos(cliente, { 'env-reportes': ReporteVentas });
+export async function registrar(cliente: ClientePortal): Promise<void> {
+  if (customElements.get('env-reportes')) return;
+  const { injector } = await createApplication({
+    providers: [{ provide: ClientePortal, useValue: cliente }],
+  });
+  customElements.define('env-reportes', createCustomElement(ReporteVentas, { injector }));
 }

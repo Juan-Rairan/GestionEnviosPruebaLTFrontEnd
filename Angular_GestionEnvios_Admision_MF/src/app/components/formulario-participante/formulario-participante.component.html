@@ -107,7 +107,9 @@
     <div class="dato-envio">
       {{ etiquetaCiudad }}
       <env-buscador-catalogo
-        formControlName="codigoCiudad"
+        [codigo]="grupo().controls.codigoCiudad.value"
+        (cambio)="cambiarCiudad($event)"
+        (tocado)="grupo().controls.codigoCiudad.markAsTouched()"
         [opciones]="ciudades()"
         [etiqueta]="etiquetaCiudad"
         [invalido]="!!error('codigoCiudad')"

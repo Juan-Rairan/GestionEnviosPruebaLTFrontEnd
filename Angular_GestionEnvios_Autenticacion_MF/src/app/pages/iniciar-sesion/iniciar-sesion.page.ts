@@ -8,7 +8,7 @@ import {
   LucideUserRound,
   LucideMapPin,
 } from '@lucide/angular';
-import { ClientePortal, emitirEvento, obtenerMensaje } from '@compartido/comunicacion/contratos';
+import { ClientePortal } from '@app/utils/interfaces/portal.interface';
 
 @Component({
   selector: 'env-iniciar-sesion',
@@ -24,6 +24,7 @@ import { ClientePortal, emitirEvento, obtenerMensaje } from '@compartido/comunic
   templateUrl: './iniciar-sesion.page.html',
 })
 export class IniciarSesion {
+  readonly paisaje = new URL('cordillera.svg', import.meta.url).href;
   private readonly cliente = inject(ClientePortal);
   private readonly origen = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly usuarioGuardado = localStorage.getItem('senda:usuario') ?? '';
@@ -49,9 +50,11 @@ export class IniciarSesion {
       await this.cliente.iniciarSesion(usuario.trim(), clave);
       if (recordar) localStorage.setItem('senda:usuario', usuario.trim());
       else localStorage.removeItem('senda:usuario');
-      emitirEvento(this.origen.nativeElement, 'ENV_SESION_INICIADA', null);
+      this.origen.nativeElement.dispatchEvent(
+        new CustomEvent('ENV_SESION_INICIADA', { bubbles: true, composed: true }),
+      );
     } catch (error) {
-      this.error.set(obtenerMensaje(error));
+      this.error.set(error instanceof Error ? error.message : 'No fue posible iniciar sesión.');
     } finally {
       this.enviando.set(false);
     }

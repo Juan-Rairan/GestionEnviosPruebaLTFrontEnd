@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { catchError, firstValueFrom, from, switchMap, throwError } from 'rxjs';
-import { ClientePortal } from '../comunicacion/contratos';
+import type { ClientePortal } from '@app/utils/interfaces/portal.interface';
 
 interface Acceso {
   usuario: string;
@@ -28,7 +28,7 @@ const raiz = '/api/v1/';
 const autenticacion = `${raiz}autenticacion/`;
 
 @Injectable({ providedIn: 'root' })
-export class Sesion extends ClientePortal {
+export class Sesion implements ClientePortal {
   private readonly http = inject(HttpClient);
   private readonly acceso = signal<Acceso | null>(null);
   private readonly sesionVencida = signal(false);
@@ -40,7 +40,6 @@ export class Sesion extends ClientePortal {
   readonly token = computed(() => this.acceso()?.tokenAcceso);
 
   constructor() {
-    super();
     const verificar = () => this.verificarVigencia();
     document.addEventListener('visibilitychange', verificar);
     window.addEventListener('focus', verificar);

@@ -14,3 +14,7 @@ export interface ElementoCatalogo {
   codigo: string;
   nombre: string;
 }
+
+export function obtenerMensaje(error: unknown): string {
+  return error instanceof Error ? error.message : 'No fue posible completar la operación.';
+}

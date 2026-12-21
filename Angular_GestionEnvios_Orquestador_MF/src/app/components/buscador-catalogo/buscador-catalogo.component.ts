@@ -1,30 +1,34 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { LucideCheck, LucideSearch } from '@lucide/angular';
-import { ElementoCatalogo } from '../../formatos';
+
+interface ElementoCatalogo {
+  codigo: string;
+  nombre: string;
+}
 
 function normalizar(texto: string): string {
   return texto.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 @Component({
-  selector: 'env-buscador-catalogo',
+  selector: 'env-selector',
   imports: [LucideSearch, LucideCheck],
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BuscadorCatalogo), multi: true }],
   host: { class: 'relative block min-w-0' },
   templateUrl: './buscador-catalogo.component.html',
 })
-export class BuscadorCatalogo implements ControlValueAccessor {
-  readonly opciones = input.required<ElementoCatalogo[]>();
-  readonly etiqueta = input.required<string>();
+export class BuscadorCatalogo {
+  readonly opciones = input<ElementoCatalogo[]>([]);
+  readonly etiqueta = input('');
   readonly opcional = input(false);
   readonly invalido = input(false);
   readonly lista = computed(() => 'lista-' + normalizar(this.etiqueta()).replaceAll(' ', '-'));
-  readonly codigo = signal('');
+  readonly codigo = input('');
+  readonly cambio = output<string>();
+  readonly tocado = output<void>();
   readonly busqueda = signal('');
   readonly abierto = signal(false);
   readonly haciaArriba = signal(false);
-  readonly deshabilitado = signal(false);
+  readonly deshabilitado = input(false);
   readonly indice = signal(-1);
   readonly seleccion = computed(() => this.opciones().find((opcion) => opcion.codigo === this.codigo()));
   readonly resultados = computed(() => {
@@ -37,24 +41,6 @@ export class BuscadorCatalogo implements ControlValueAccessor {
       (opcion) => normalizar(opcion.nombre).includes(texto) || opcion.codigo.includes(texto),
     );
   });
-
-  private cambiar: (codigo: string) => void = () => {};
-  private marcarTocado: () => void = () => {};
-
-  writeValue(codigo: string | null): void {
-    this.codigo.set(codigo ?? '');
-    this.cerrar();
-  }
-
-  registerOnChange(cambiar: (codigo: string) => void): void {
-    this.cambiar = cambiar;
-  }
-  registerOnTouched(marcar: () => void): void {
-    this.marcarTocado = marcar;
-  }
-  setDisabledState(valor: boolean): void {
-    this.deshabilitado.set(valor);
-  }
 
   abrir(campo: HTMLInputElement): void {
     if (this.abierto()) return;
@@ -69,16 +55,14 @@ export class BuscadorCatalogo implements ControlValueAccessor {
     this.busqueda.set(campo.value);
     this.indice.set(this.resultados().length ? 0 : -1);
     if (this.codigo()) {
-      this.codigo.set('');
-      this.cambiar('');
+      this.cambio.emit('');
     }
   }
 
   elegir(opcion: ElementoCatalogo): void {
-    this.codigo.set(opcion.codigo);
-    this.cambiar(opcion.codigo);
+    this.cambio.emit(opcion.codigo);
     this.cerrar();
-    this.marcarTocado();
+    this.tocado.emit();
   }
 
   finalizar(): void {
@@ -89,7 +73,7 @@ export class BuscadorCatalogo implements ControlValueAccessor {
     if (coincidencia) this.elegir(coincidencia);
     else {
       this.cerrar();
-      this.marcarTocado();
+      this.tocado.emit();
     }
   }
 

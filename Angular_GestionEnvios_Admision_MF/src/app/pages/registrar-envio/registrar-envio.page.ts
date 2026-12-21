@@ -1,9 +1,16 @@
 import { Component, ElementRef, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideCircleCheck, LucidePackage, LucideArrowRight, LucideReceiptText, LucideWeight, LucideBox } from '@lucide/angular';
-import { emitirEvento, TipoDocumento } from '@compartido/comunicacion/contratos';
-import { pesos, porcentaje } from '@compartido/formatos';
+import {
+  LucideCircleCheck,
+  LucidePackage,
+  LucideArrowRight,
+  LucideReceiptText,
+  LucideWeight,
+  LucideBox,
+} from '@lucide/angular';
+import type { SolicitudDocumento, TipoDocumento } from '@app/utils/interfaces/portal.interface';
+import { pesos, porcentaje } from '@app/utils/formatos';
 import { AdmisionEstado } from '../../state/admision.state';
 import {
   crearParticipante,
@@ -89,7 +96,13 @@ export class RegistrarEnvio {
   }
 
   imprimir(numeroRemesa: number, tipo: TipoDocumento): void {
-    emitirEvento(this.origen.nativeElement, 'ENV_ABRIR_DOCUMENTO', { numeroRemesa, tipo });
+    this.origen.nativeElement.dispatchEvent(
+      new CustomEvent<SolicitudDocumento>('ENV_ABRIR_DOCUMENTO', {
+        detail: { numeroRemesa, tipo },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   nuevoEnvio(): void {

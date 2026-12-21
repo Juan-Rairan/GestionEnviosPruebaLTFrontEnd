@@ -1,0 +1,71 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "packageManager": "npm"
+  },
+  "projects": {
+    "reportes": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "env",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "index": false,
+            "styles": [
+              "src/styles.css"
+            ],
+            "outputPath": "dist/reportes"
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "none",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4203,
+            "prebundle": false,
+            "headers": {
+              "Access-Control-Allow-Origin": "http://localhost:4200",
+              "Cache-Control": "no-store"
+            },
+            "hmr": false,
+            "liveReload": false
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "reportes:build:production"
+            },
+            "development": {
+              "buildTarget": "reportes:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

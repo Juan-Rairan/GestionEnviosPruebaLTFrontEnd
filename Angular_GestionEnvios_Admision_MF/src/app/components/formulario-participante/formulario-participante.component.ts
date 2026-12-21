@@ -1,8 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LucideMapPin, LucideMapPinHouse, LucideChevronDown } from '@lucide/angular';
-import { ElementoCatalogo } from '@compartido/formatos';
-import { BuscadorCatalogo } from '@compartido/components/buscador-catalogo/buscador-catalogo.component';
+import type { ElementoCatalogo } from '@app/utils/formatos';
 import { digitoVerificacion } from '../../utils/digito-verificacion.util';
 import type { Participante } from '../../utils/interfaces/participante.interface';
 import { Formato } from '../../directivas/formato.directive';
@@ -76,14 +75,8 @@ export function obtenerParticipante(formulario: FormularioPersona): Participante
 
 @Component({
   selector: 'env-participante',
-  imports: [
-    ReactiveFormsModule,
-    Formato,
-    BuscadorCatalogo,
-    LucideMapPin,
-    LucideMapPinHouse,
-    LucideChevronDown,
-  ],
+  imports: [ReactiveFormsModule, Formato, LucideMapPin, LucideMapPinHouse, LucideChevronDown],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './formulario-participante.component.html',
 })
 export class FormularioParticipante {
@@ -101,6 +94,12 @@ export class FormularioParticipante {
   cambioDocumento(): void {
     this.grupo().controls.numeroDocumento.reset();
     this.grupo().controls.digitoVerificacion.reset();
+  }
+
+  cambiarCiudad(evento: Event): void {
+    const ciudad = this.grupo().controls.codigoCiudad;
+    ciudad.setValue((evento as CustomEvent<string>).detail);
+    ciudad.markAsDirty();
   }
 
   error(campo: keyof FormularioPersona['controls']): string {

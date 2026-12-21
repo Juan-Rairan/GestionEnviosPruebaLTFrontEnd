@@ -1,0 +1,13 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './app';
+@custom-variant compacto (@media (max-height: 780px));
+@custom-variant bajo (@media (max-height: 610px));
+
+@theme reference {
+  --color-pino: #083d33;
+  --color-tinta: #102e29;
+  --color-ruta: #047857;
+  --color-pizarra: #506c65;
+  --color-alerta: #ab3039;
+}

@@ -1,8 +1,8 @@
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { LucideChartColumn, LucideLogOut, LucidePackagePlus, LucideTimerOff, LucideX } from '@lucide/angular';
-import { SolicitudDocumento } from '@compartido/comunicacion/contratos';
-import { Sesion } from '@compartido/seguridad/sesion';
+import type { SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
+import { Sesion } from '@app/seguridad/sesion';
 import { ContenedorRemoto } from '../../components/contenedor-remoto/contenedor-remoto.component';
 
 @Component({

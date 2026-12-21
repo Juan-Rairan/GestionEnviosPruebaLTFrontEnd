@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { ClientePortal, SolicitudDocumento } from '@compartido/comunicacion/contratos';
-import { ElementoCatalogo } from '@compartido/formatos';
+import { ClientePortal, SolicitudDocumento } from '@app/utils/interfaces/portal.interface';
+import type { ElementoCatalogo } from '@app/utils/formatos';
 import type { Configuracion, Factura, Registro, Remesa, Venta } from '../utils/interfaces/envio.interface';
 
 @Injectable({ providedIn: 'root' })

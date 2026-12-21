@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ClientePortal } from '@compartido/comunicacion/contratos';
-import { ElementoCatalogo } from '@compartido/formatos';
+import { ClientePortal, ElementoCatalogo } from '@app/utils/interfaces/portal.interface';
 
 import type { PaginaVentas } from '../utils/interfaces/ventas.interface';
 

@@ -1,22 +1,15 @@
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { LucideFileText, LucidePackageSearch, LucideReceiptText, LucideSearch } from '@lucide/angular';
-import { emitirEvento, obtenerMensaje, TipoDocumento } from '@compartido/comunicacion/contratos';
-import { ElementoCatalogo, fechaColombia, pesos } from '@compartido/formatos';
-import { BuscadorCatalogo } from '@compartido/components/buscador-catalogo/buscador-catalogo.component';
+import type { ElementoCatalogo, TipoDocumento } from '@app/utils/interfaces/portal.interface';
+import { fechaColombia, pesos, obtenerMensaje } from '@app/utils/formatos';
 import { VentasApi } from '../../api/ventas.api';
 import type { PaginaVentas } from '../../utils/interfaces/ventas.interface';
 
 @Component({
   selector: 'env-reporte-ventas',
-  imports: [
-    ReactiveFormsModule,
-    BuscadorCatalogo,
-    LucideFileText,
-    LucidePackageSearch,
-    LucideReceiptText,
-    LucideSearch,
-  ],
+  imports: [ReactiveFormsModule, LucideFileText, LucidePackageSearch, LucideReceiptText, LucideSearch],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './reporte-ventas.page.html',
 })
 export class ReporteVentas {
@@ -31,6 +24,7 @@ export class ReporteVentas {
     destino: '',
   });
   readonly ciudades = signal<ElementoCatalogo[]>([]);
+  readonly camposCiudad = ['origen', 'destino'] as const;
   readonly pagina = signal<PaginaVentas | null>(null);
   readonly error = signal('');
   readonly cargando = signal(false);
@@ -61,6 +55,16 @@ export class ReporteVentas {
   }
 
   abrir(numeroRemesa: number, tipo: TipoDocumento): void {
-    emitirEvento(this.origen.nativeElement, 'ENV_ABRIR_DOCUMENTO', { numeroRemesa, tipo });
+    this.origen.nativeElement.dispatchEvent(
+      new CustomEvent('ENV_ABRIR_DOCUMENTO', {
+        detail: { numeroRemesa, tipo },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  cambiarCiudad(campo: 'origen' | 'destino', evento: Event): void {
+    this.filtros.controls[campo].setValue((evento as CustomEvent<string>).detail);
   }
 }
