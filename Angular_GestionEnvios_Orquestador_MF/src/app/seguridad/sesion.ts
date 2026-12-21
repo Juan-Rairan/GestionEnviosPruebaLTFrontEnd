@@ -6,7 +6,6 @@ import type { ClientePortal } from '@app/utils/interfaces/portal.interface';
 interface Acceso {
   usuario: string;
   roles: string[];
-  tokenAcceso: string;
   expiracion: string;
   expiracionSesion?: string;
 }
@@ -25,7 +24,7 @@ export class ErrorSolicitud extends Error {
 }
 
 const raiz = '/api/v1/';
-const autenticacion = `${raiz}autenticacion/`;
+const autenticacion = `${raiz}portal/`;
 
 @Injectable({ providedIn: 'root' })
 export class Sesion implements ClientePortal {
@@ -37,7 +36,7 @@ export class Sesion implements ClientePortal {
   private renovacion?: Promise<void>;
   readonly usuario = computed(() => this.acceso()?.usuario);
   readonly esCoordinador = computed(() => this.acceso()?.roles.includes('Coordinador') ?? false);
-  readonly token = computed(() => this.acceso()?.tokenAcceso);
+  readonly perfil = this.acceso.asReadonly();
 
   constructor() {
     const verificar = () => this.verificarVigencia();
@@ -157,16 +156,19 @@ export class Sesion implements ClientePortal {
 }
 
 export const autenticarSolicitud: HttpInterceptorFn = (solicitud, continuar) => {
-  if (!solicitud.url.startsWith(raiz) || solicitud.url.startsWith(autenticacion)) return continuar(solicitud);
+  if (!solicitud.url.startsWith(raiz)) return continuar(solicitud);
+  const portal = solicitud.clone({ setHeaders: { 'X-Portal': '1' } });
+  if (solicitud.url.startsWith(autenticacion)) return continuar(portal);
   const sesion = inject(Sesion);
-  const anterior = sesion.token();
-  const autorizada = () => solicitud.clone({ setHeaders: { Authorization: `Bearer ${sesion.token()}` } });
-  return continuar(autorizada()).pipe(
+  const anterior = sesion.perfil();
+  // Otra pestaña puede haber cambiado la cuenta asociada a la cookie compartida.
+  const peticion = portal.clone({ setHeaders: { 'X-Usuario-Portal': encodeURIComponent(anterior?.usuario ?? '') } });
+  return continuar(peticion).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status !== 401 || !sesion.token()) return throwError(() => error);
-      const renovar = anterior === sesion.token() ? sesion.renovarSesion() : Promise.resolve();
+      if (error.status !== 401 || !anterior || anterior.usuario !== sesion.usuario()) return throwError(() => error);
+      const renovar = anterior === sesion.perfil() ? sesion.renovarSesion() : Promise.resolve();
       return from(renovar).pipe(
-        switchMap(() => continuar(autorizada())),
+        switchMap(() => continuar(peticion)),
         catchError((fallo: HttpErrorResponse) => {
           if (fallo.status === 401) sesion.expirarSesion();
           return throwError(() => fallo);

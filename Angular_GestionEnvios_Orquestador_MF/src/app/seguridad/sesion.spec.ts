@@ -4,18 +4,17 @@ import { TestBed } from '@angular/core/testing';
 import { autenticarSolicitud, manejarErrores, Sesion } from './sesion';
 
 describe('Sesión e interceptores HTTP', () => {
-  const entrada = '/api/v1/autenticacion/iniciarSesion';
-  const renovacion = '/api/v1/autenticacion/renovarSesion';
+  const entrada = '/api/v1/portal/iniciarSesion';
+  const renovacion = '/api/v1/portal/renovarSesion';
   const noAutorizado = { status: 401, statusText: 'Unauthorized' };
   let http: HttpTestingController;
   let sesion: Sesion;
 
-  function acceso(tokenAcceso: string, duracion = 900000, limite = 28800000) {
+  function acceso(duracion = 900000, limite = 28800000) {
     return {
       resultado: {
         usuario: 'operador',
         roles: ['Operador'],
-        tokenAcceso,
         expiracion: new Date(Date.now() + duracion).toISOString(),
         expiracionSesion: new Date(Date.now() + limite).toISOString(),
       },
@@ -26,7 +25,8 @@ describe('Sesión e interceptores HTTP', () => {
     const inicio = sesion.iniciarSesion('operador', 'clave de prueba');
     const solicitud = http.expectOne({ method: 'POST', url: entrada });
     expect(solicitud.request.headers.has('Authorization')).toBe(false);
-    solicitud.flush(acceso('inicial', duracion, limite));
+    expect(solicitud.request.headers.get('X-Portal')).toBe('1');
+    solicitud.flush(acceso(duracion, limite));
     await inicio;
   }
 
@@ -48,14 +48,16 @@ describe('Sesión e interceptores HTTP', () => {
     http.verify();
   });
 
-  it('envía Bearer a la API, no almacena el JWT en el navegador y devuelve el resultado', async () => {
+  it('identifica al portal sin adjuntar un Bearer ni almacenar credenciales', async () => {
     await ingresar();
     const envio = sesion.enviar('envios/cotizarEnvio', { peso: 4 });
     const peticion = http.expectOne({ method: 'POST', url: '/api/v1/envios/cotizarEnvio' });
-    expect(peticion.request.headers.get('Authorization')).toBe('Bearer inicial');
+    expect(peticion.request.headers.has('Authorization')).toBe(false);
+    expect(peticion.request.headers.get('X-Portal')).toBe('1');
+    expect(peticion.request.headers.get('X-Usuario-Portal')).toBe('operador');
     expect(peticion.request.body).toEqual({ peso: 4 });
-    expect(JSON.stringify(sessionStorage)).not.toContain('inicial');
-    expect(JSON.stringify(localStorage)).not.toContain('inicial');
+    expect(sessionStorage.length).toBe(1);
+    expect(sessionStorage.getItem('senda:sesion')).toBe('activa');
     peticion.flush({ resultado: { volumen: 0.024 } });
     await expect(envio).resolves.toEqual({ volumen: 0.024 });
   });
@@ -70,11 +72,12 @@ describe('Sesión e interceptores HTTP', () => {
     for (const ruta of rutas) http.expectOne(ruta).flush({}, noAutorizado);
     const renovar = http.expectOne(renovacion);
     expect(renovar.request.headers.has('Authorization')).toBe(false);
-    renovar.flush(acceso('renovado'));
+    renovar.flush(acceso());
     await vi.advanceTimersByTimeAsync(0);
     for (const ruta of rutas) {
       const reintento = http.expectOne(ruta);
-      expect(reintento.request.headers.get('Authorization')).toBe('Bearer renovado');
+      expect(reintento.request.headers.has('Authorization')).toBe(false);
+      expect(reintento.request.headers.get('X-Portal')).toBe('1');
       reintento.flush({ resultado: [] });
     }
     await expect(solicitudes).resolves.toEqual([[], []]);
@@ -89,7 +92,7 @@ describe('Sesión e interceptores HTTP', () => {
     http.expectOne(renovacion).flush({ detail: 'Se requiere una sesión válida.' }, noAutorizado);
     await vi.advanceTimersByTimeAsync(0);
     expect(sesion.vencida()).toBe(true);
-    expect(sesion.token()).toBeUndefined();
+    expect(sesion.perfil()).toBeNull();
     expect(sessionStorage.getItem('senda:sesion')).toBeNull();
     sesion.aceptarVencimiento();
     expect(sesion.vencida()).toBe(false);
@@ -112,9 +115,10 @@ describe('Sesión e interceptores HTTP', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sesion.vencida()).toBe(false);
     window.dispatchEvent(new Event('online'));
-    http.expectOne(renovacion).flush(acceso('recuperado'));
+    const respuesta = acceso();
+    http.expectOne(renovacion).flush(respuesta);
     await vi.advanceTimersByTimeAsync(0);
-    expect(sesion.token()).toBe('recuperado');
+    expect(sesion.perfil()).toEqual(respuesta.resultado);
   });
 
   it('conserva el error de renovación sin reemplazarlo por un mensaje de conexión', async () => {
@@ -130,10 +134,22 @@ describe('Sesión e interceptores HTTP', () => {
     await ingresar();
     const consulta = sesion.consultar('obtenerCiudades');
     http.expectOne('/api/v1/obtenerCiudades').flush({}, noAutorizado);
-    http.expectOne(renovacion).flush(acceso('nuevo'));
+    http.expectOne(renovacion).flush(acceso());
     await vi.advanceTimersByTimeAsync(0);
     http.expectOne('/api/v1/obtenerCiudades').flush({ detail: 'Sesión inválida' }, noAutorizado);
     await expect(consulta).rejects.toMatchObject({ estado: 401 });
+    expect(sesion.vencida()).toBe(true);
+  });
+
+  it('no reenvía una venta si otra pestaña inició sesión con una cuenta diferente', async () => {
+    await ingresar();
+    const venta = sesion.enviar('envios/registrarEnvio', {});
+    http.expectOne('/api/v1/envios/registrarEnvio').flush({}, noAutorizado);
+    const perfil = acceso();
+    perfil.resultado.usuario = 'coordinador';
+    http.expectOne(renovacion).flush(perfil);
+    await expect(venta).rejects.toMatchObject({ estado: 401 });
+    http.expectNone('/api/v1/envios/registrarEnvio');
     expect(sesion.vencida()).toBe(true);
   });
 
@@ -153,7 +169,7 @@ describe('Sesión e interceptores HTTP', () => {
     http.expectNone(renovacion);
     sessionStorage.setItem('senda:sesion', 'activa');
     const restaurar = sesion.restaurarSesion();
-    const respuesta = acceso('restaurado');
+    const respuesta = acceso();
     respuesta.resultado.roles = ['Coordinador'];
     http.expectOne(renovacion).flush(respuesta);
     await restaurar;
@@ -164,7 +180,7 @@ describe('Sesión e interceptores HTTP', () => {
     await ingresar();
     const cierre = sesion.cerrarSesion();
     await vi.advanceTimersByTimeAsync(0);
-    http.expectOne('/api/v1/autenticacion/cerrarSesion').flush({ resultado: true });
+    http.expectOne('/api/v1/portal/cerrarSesion').flush({ resultado: true });
     await cierre;
     await vi.advanceTimersByTimeAsync(900000);
     window.dispatchEvent(new Event('focus'));

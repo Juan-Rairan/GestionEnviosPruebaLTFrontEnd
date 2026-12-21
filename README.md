@@ -37,6 +37,8 @@ Espera a que los cuatro proyectos terminen de compilar y abre **[http://localhos
 
 Si la API usa un puerto distinto de `5100`, define `API_ENVIOS` en la misma terminal antes de iniciar el portal. Por ejemplo: `$env:API_ENVIOS = 'http://localhost:5200'`.
 
+Para iniciar sesión usa `http://localhost:4200` tal como aparece en `ORIGEN_FRONTEND` del backend. El proxy reenvía `/api` a .NET. Si actualizas desde la versión anterior, reinicia la API y vuelve a ingresar.
+
 ## 4. Prueba una venta
 
 | Usuario | Contraseña | Permisos |
@@ -62,6 +64,8 @@ npm run test:coverage
 Desde la raíz se ejecutan para los cuatro proyectos. Para probar solo uno, entra en su carpeta y ejecuta `npm run test:coverage`. El informe de Vitest queda en `coverage/<nombre-del-proyecto>/index.html`.
 
 ## Cómo está organizado
+
+El orquestador usa la sesión del BFF integrado en .NET. El navegador envía automáticamente la cookie `HttpOnly` y Angular recibe el perfil y los vencimientos, sin recibir el JWT ni el token de renovación. El interceptor identifica las solicitudes del portal y coordina la renovación ante un `401`. La API directa de Swagger conserva su flujo Bearer.
 
 Separé el portal por dominios y usé Angular Elements para cargar cada microfrontend como un Web Component. Admisión y Reportes se comunican por eventos y reutilizan el mismo visor de documentos.
 
